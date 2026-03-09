@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Treasure Trail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <section id="landing-screen" class="screen active" aria-labelledby="game-title">
+      <div class="card hero-card">
+        <h1 id="game-title">🧭 Treasure Trail</h1>
+        <p class="subtitle">Solve poetic clues across a real-world map and uncover the final treasure.</p>
+
+        <div class="mode-buttons" role="group" aria-label="Choose game mode">
+          <button id="mode-city-btn" class="btn btn-primary" data-mode="city">
+            🏙️ City Mode
+            <span id="mode-city-count" class="mode-count"></span>
+          </button>
+          <button id="mode-country-btn" class="btn btn-primary" data-mode="country">
+            🗺️ Country Mode
+            <span id="mode-country-count" class="mode-count"></span>
+          </button>
+          <button id="mode-world-btn" class="btn btn-primary" data-mode="world">
+            🌍 World Mode
+            <span id="mode-world-count" class="mode-count"></span>
+          </button>
+        </div>
+
+        <p id="landing-status" class="landing-status">Loading quests...</p>
+      </div>
+    </section>
+
+    <section id="game-screen" class="screen game-screen" aria-labelledby="quest-title">
+      <div class="game-layout">
+        <div class="card map-card">
+          <div id="map-warning" class="map-warning hidden" role="alert"></div>
+          <div class="map-top-hud" aria-live="polite">
+            <div class="panel-head">
+              <div class="route-title-wrap">
+                <p class="route-kicker">Treasure Route</p>
+                <h2 id="quest-title">Quest</h2>
+              </div>
+              <span id="mode-badge" class="mode-badge">Mode</span>
+            </div>
+
+            <div class="stats-grid hud-primary-stats">
+              <div>
+                <p class="stat-label">🏆 Score</p>
+                <p id="score-value" class="stat-value">0</p>
+              </div>
+              <div>
+                <p class="stat-label">⏱️ Timer</p>
+                <p id="timer-value" class="stat-value">00:00</p>
+              </div>
+              <div>
+                <p class="stat-label">🎮 Level</p>
+                <p id="level-value" class="stat-value">1</p>
+              </div>
+              <div>
+                <p class="stat-label">⚡ XP</p>
+                <p id="xp-value" class="stat-value">0</p>
+              </div>
+            </div>
+          </div>
+          <div id="map" aria-label="Treasure map"></div>
+
+          <aside id="clue-sheet" class="card panel-card bottom-sheet sheet-collapsed">
+            <button
+              id="sheet-toggle-btn"
+              class="sheet-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="sheet-secondary"
+            >
+              <span class="sheet-handle-bar" aria-hidden="true"></span>
+              <span id="sheet-toggle-label">More</span>
+            </button>
+
+            <div id="clue-card" class="clue-card">
+              <div class="clue-headline">
+                <p class="clue-label">🕵️ Current Clue</p>
+                <p class="sheet-step-inline">
+                  <span class="stat-label">🧩 Step</span>
+                  <span id="step-value" class="stat-value">0 / 0</span>
+                </p>
+              </div>
+              <p id="clue-text" class="clue-text">Select a mode to begin.</p>
+              <button id="submit-btn" class="btn btn-primary clue-submit-btn">📍 Submit Guess</button>
+            </div>
+
+            <div class="feedback-card">
+              <p class="clue-label">🌡️ Trail Feedback</p>
+              <p id="feedback-text" class="feedback neutral">Pick a mode to begin your hunt.</p>
+            </div>
+
+            <div id="sheet-secondary" class="sheet-secondary">
+              <div class="panel-actions">
+                <button id="reset-guess-btn" class="btn btn-secondary">↩️ Reset Guess</button>
+                <button id="change-mode-btn" class="btn btn-secondary">🔀 Change Mode</button>
+              </div>
+
+              <div class="sheet-mini-stats">
+                <div>
+                  <p class="stat-label">🧭 Trails</p>
+                  <p id="trails-value" class="stat-value">0</p>
+                </div>
+              </div>
+
+              <div class="progress-stack">
+                <div class="progress-row">
+                  <p class="progress-label">Trail Progress</p>
+                  <p id="trail-progress-text" class="progress-text">0%</p>
+                </div>
+                <div class="progress-bar">
+                  <div id="trail-progress-fill" class="progress-fill"></div>
+                </div>
+
+                <div class="progress-row">
+                  <p class="progress-label">XP to Next Level</p>
+                  <p id="xp-progress-text" class="progress-text">0%</p>
+                </div>
+                <div class="progress-bar xp-bar">
+                  <div id="xp-progress-fill" class="progress-fill"></div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="victory-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="card modal-card">
+      <h2 id="victory-title">🎉 Treasure Found</h2>
+      <p id="victory-message" class="victory-message"></p>
+      <p id="victory-time" class="victory-meta"></p>
+      <p id="victory-score" class="victory-meta"></p>
+      <h3>🗺️ Places Found</h3>
+      <ol id="victory-places"></ol>
+      <button id="play-again-btn" class="btn btn-primary">🔁 Play Again</button>
+    </div>
+  </div>
+
+  <div id="reward-layer" class="reward-layer" aria-live="polite"></div>
+
+  <div id="treasure-cinematic" class="treasure-cinematic hidden" aria-hidden="true">
+    <div class="treasure-scene">
+      <div id="treasure-chest" class="treasure-chest" role="img" aria-label="Treasure chest">
+        <span class="chest-glow"></span>
+        <span class="chest-icon">🧰</span>
+      </div>
+      <p id="treasure-cinematic-title" class="treasure-title">Treasure Unlocked</p>
+      <p id="treasure-cinematic-score" class="treasure-score">0</p>
+      <div id="treasure-coins" class="coins-burst" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="content-data.js"></script>
+  <script src="geo.js"></script>
+  <script src="ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
